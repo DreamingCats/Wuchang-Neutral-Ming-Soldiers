@@ -1,5 +1,11 @@
 # 更新记录 / Changelog
 
+## 0.4.0 · 2026-12-12
+
+- 使用游戏控制台命令 `ming_neutral_reload` 手动检查 276 个候选实例，不再每秒扫描。无模组快捷键。
+- 行宫后山实测中持续运行较流畅。重载约停顿 10 秒，仍会出现攻击起手和战斗状态。WinGDK 在命令结束后可能报告 `FOutputDevice::Serialize` 输出错误，请检查 `UE4SS.log` 中的 `manual pass`。
+- Run `ming_neutral_reload` after the area loads. There is no periodic scan or mod hotkey. The command can stall for about 10 seconds. Combat entry and attack windups remain possible. On WinGDK check the `manual pass` line in UE4SS.log if console output fails.
+
 ## Steam installation documentation — 2026-11-16
 
 - 为本 MOD 补充 Steam 版安装步骤、Win64 路径和与 XGP WinGDK 的对照。

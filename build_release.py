@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.3.0-manual-1212"
+VERSION = "0.4.0"
 MOD = ROOT / "NeutralHumansDemo"
 SCRIPTS = MOD / "Scripts"
 

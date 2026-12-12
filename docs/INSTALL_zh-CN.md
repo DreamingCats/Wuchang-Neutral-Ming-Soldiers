@@ -1,14 +1,18 @@
-# Neutral Ming Soldiers / 明军中立
+# v0.4.0 · Neutral Ming Soldiers / 明军中立
 
-**2026-12-12 手动测试快照。** 保留随包的六个 Lua 文件和 enabled.txt。载入场景后在控制台输入 `ming_neutral_reload` 一次，换图或重生后重新执行。此版不自动扫描。行宫后山测试中未见实际攻击，仍有攻击起手和战斗状态。命令执行时可能停顿约 10 秒。下文为早期 0.3.0 的说明，启动方式和测试结果以本段为准。
+**手动启用 · 2026-12-12 · 需要 UE4SS for WFF**
 
-版本：0.3.0（配置文件版）｜游戏：《明末：渊虚之羽》｜类型：UE4SS Lua MOD
+载入场景后，打开游戏控制台（本机为 F10），输入 `ming_neutral_reload` 一次。换图、重生或刷出新士兵后需重新执行。保留随包的六个 Lua 文件和 `enabled.txt`，不要沿用旧版配置。
+
+**已知限制**　执行命令时可能停顿约 10 秒，请勿连续输入。行宫后山屋顶测试中没有观察到完整攻击，但士兵仍会靠近、反复起手，无常仍可能进入战斗。尚未排除全部精英和 BOSS。
+
+版本：0.4.0（手动启用版）｜游戏：《明末：渊虚之羽》｜类型：UE4SS Lua MOD
 
 > [!WARNING]
 > **必须安装 UE4SS for WFF，不能使用原版 UE4SS 通用发行包作为本 MOD 的前置。**
 > 请下载 **[Framecore 的 UE4SS for WFF](https://www.nexusmods.com/wuchangfallenfeathers/mods/384?tab=description)**，并保留其游戏适配设置。本项目不支持用原版通用包替换；相关构建曾被报告有加载 Fatal Error、手柄启动无响应和游戏光标异常。
 
-让名单内原本敌对的明军角色停止视觉、听觉主动索敌，受击后恢复原版战斗行为。**已由玩家实测：唐王行宫的一名铠甲枪盾明军不主动攻击白无常，受到主角攻击后会反击。**
+尝试关闭名单内敌对明军的视听感知，受击后恢复原设置。**旧版个案：唐王行宫的一名铠甲枪盾明军不主动攻击白无常，受到主角攻击后会反击。**
 
 这是试验版。普通士兵、百姓和其他章节尚未全部验证，请先阅读文末的范围限制。
 
@@ -50,7 +54,7 @@
    Project_Plague\Binaries\Win64\ue4ss\Mods\NeutralHumansDemo\Scripts\main.lua
    ```
 
-6. 按下方配置说明保留 `enabled = true`，重新启动游戏并载入存档。无需按键开启。
+6. 按下方配置说明保留 `enabled = true`，重新启动游戏并载入存档。然后在控制台执行上方命令。
 
 Steam 安装位置按 [Wuchang Minimap 作者的安装说明](https://www.nexusmods.com/wuchangfallenfeathers/mods/420?tab=description)、[同游戏 Lua MOD 的目录示例](https://www.nexusmods.com/wuchangfallenfeathers/mods/493?tab=description) 和 [UE4SS 的实际游戏 EXE 目录规则](https://docs.ue4ss.com/installation-guide.html) 整理。这里借鉴的是目录和复制方式，不引入这些其他 MOD 的依赖、按键或配置。**本项目仍未完成 Steam 版游戏内行为实测。**
 
@@ -79,6 +83,8 @@ C:\XboxGames\Wuchang PCGP\Content\Project_Plague\Binaries\WinGDK\
          └─ Scripts/
             ├─ main.lua
             ├─ config.lua
+            ├─ ming_instances.lua
+            ├─ ming_policy.lua
             ├─ runtime.lua
             └─ targets.lua
 ```
@@ -87,7 +93,7 @@ C:\XboxGames\Wuchang PCGP\Content\Project_Plague\Binaries\WinGDK\
 - 不要形成 `Mods\NeutralHumansDemo\NeutralHumansDemo\Scripts` 等多套一层的结构。
 - 保留 `enabled.txt`，它让 UE4SS 加载本 MOD 入口；功能开关由 `Scripts/config.lua` 决定。若你自行在 `mods.txt` 中管理了此 MOD 的加载状态，请检查自己的条目，不要覆盖整个加载列表。
 - 若前置采用自定义 UE4SS 工作目录，应将 `NeutralHumansDemo` 放入实际生效的 `Mods`，无需为了本 MOD 重排加载器目录。
-- 启动并载入存档后等一两秒，让初始化 hook 和约每秒一次的扫描处理新实例。日志位置见第 5 节。
+- 执行命令时只检查静态名单，不进行周期扫描。日志位置见第 5 节。
 
 本包提供手动安装结构，未制作或验证 Vortex/FOMOD 自动安装规则。
 
@@ -104,6 +110,8 @@ ue4ss/Mods/NeutralHumansDemo/Scripts/config.lua
 ```lua
 return {
     enabled = true,
+    testReload = true,
+    manualOnly = true,
 }
 ```
 
@@ -112,9 +120,11 @@ return {
 - 使用小写 `true` / `false`，不要加引号。保留 `return`、花括号和逗号；保存为 UTF-8 的 `.lua` 文件，不要变成 `config.lua.txt`。
 - **修改后完全退出并重启游戏。** 当前版本只在启动时读取配置，不会在游戏运行中自动重读。
 
-0.3.0 没有注册任何快捷键。F8、F5 和早期版的 Ctrl+Alt 组合键均不再控制本 MOD。自由相机或小地图自身的按键功能由它们各自决定。
+0.4.0 没有注册任何快捷键。F8、F5 和早期版的 Ctrl+Alt 组合键均不再控制本 MOD。自由相机或小地图自身的按键功能由它们各自决定。
 
 关闭配置后，下次启动只记录一条停用日志，不安装本 MOD 的 hook、扫描或感知修改。原型的修改保存在本次游戏进程内，没有主动写入存档的代码；重新启动会重新建立原版角色状态。
+
+保持 `testReload` 和 `manualOnly` 为 `true`。只用 `enabled` 控制是否注册命令。
 
 ## 4. 更新与卸载
 
@@ -133,23 +143,23 @@ return {
 开启时应出现：
 
 ```text
-[NeutralHumansDemo] ready v0.3.0: enabled=true from Scripts/config.lua; no hotkeys
+[NeutralHumansDemo] ready: manual only, no startup AI or timers
 ```
 
 关闭时应出现：
 
 ```text
-[NeutralHumansDemo] v0.3.0 disabled by Scripts/config.lua; no hooks or polling installed
+[NeutralHumansDemo] v0.4.0 disabled by Scripts/config.lua; no hooks or polling installed
 ```
 
-`passive <角色路径>` 表示已对该实例应用感知设置；`retaliation <角色路径>` 表示已收到该实例的受击回调并恢复原设置。这些日志有助于定位问题，不能代替实际行为观察。
+`managed <角色路径>` 表示已对该实例应用感知设置；`retaliation <角色路径>` 表示已收到该实例的受击回调并恢复原设置。这些日志有助于定位问题，不能代替实际行为观察。
 
 建议在新加载、尚未交战的场景中测试：先接近目标并等待，再主动攻击一次，观察是否反击。曾经受击的同一个实例在本次运行中会保持原版索敌；不要用它验证“重新中立”。
 
 ## 6. 范围、限制和兼容性
 
 - 当前名单有 **53 个精确匹配的候选蓝图**，覆盖若干明军、官兵及章节变体；它不是已经逐个核实的“全部正常人”名单。
-- **已通过的是唐王行宫铠甲枪盾明军案例。** 普通士兵曾被报告仍主动攻击，当时存在旧版快捷键和自由相机冲突，尚未完成排除变量后的复测；不能据此宣称所有普通明军已通过。
+- **唐王行宫铠甲枪盾明军为旧版测试个案。** 普通士兵曾被报告仍主动攻击，当时存在旧版快捷键和自由相机冲突，尚未完成排除变量后的复测；不能据此宣称所有普通明军已通过。
 - **百姓、全章节、全部羽化敌人对照测试尚未完成。** 明确位于羽化怪物专用目录的类没有列入名单；共享蓝图的异常变体仍可能需要进一步排除。
 - 实现方式是暂时关闭选中角色的视觉、听觉主动索敌，因此也会影响其发现其他 NPC；尚未做到只对白无常过滤。
 - 受击回调不区分伤害来源。被其他角色打到也可能恢复该实例的索敌；脱战后不会自动再次中立。
@@ -161,7 +171,7 @@ return {
 
 **没有任何本 MOD 的日志：** 检查是否安装了可工作的 UE4SS，文件夹是否多套了一层，`enabled.txt` 是否存在，以及现有加载列表是否禁用了本 MOD。
 
-**日志显示开启，但敌人仍主动攻击：** 先确认是正常明军或百姓、是新加载且没有受过攻击的实例，再检查有无该角色的 `passive` 日志。名单遗漏、特殊目标来源或其他 MOD 都需要进一步定位。反馈时提供章节/地点、武器和外观、何时受击，以及筛选后的 `NeutralHumansDemo` 日志行即可。
+**日志显示开启，但敌人仍主动攻击：** 先确认是正常明军或百姓、是新加载且没有受过攻击的实例，再检查有无该角色的 `managed` 日志。名单遗漏、特殊目标来源或其他 MOD 都需要进一步定位。反馈时提供章节/地点、武器和外观、何时受击，以及筛选后的 `NeutralHumansDemo` 日志行即可。
 
 **改成 false 后仍有影响：** 完全退出游戏并重启；切回标题界面不等于重启进程。
 

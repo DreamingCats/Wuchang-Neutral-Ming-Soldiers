@@ -1,6 +1,10 @@
-# Wuchang: Fallen Feathers — Neutral Ming Soldiers Mod
+# v0.4.0 · Wuchang: Fallen Feathers — Neutral Ming Soldiers Mod
 
-**2026-12-12 manual test snapshot.** Keep all six Lua files and enabled.txt. Run `ming_neutral_reload` once in the game console after the area loads and again after travel or respawn. No automatic scanning. The rooftop test showed windups and combat entry without a completed attack. The command can stall for about 10 seconds. This note supersedes the activation instructions and test results for 0.3.0 below.
+**Manual activation · 2026-12-12 · Requires UE4SS for WFF**
+
+After loading an area, open the game console (F10 on the tested system) and run `ming_neutral_reload` once. Repeat after travel, respawn or new spawns. Keep all six Lua files and `enabled.txt`. Use the supplied config.
+
+**Known limits**　The command may stall the game for about 10 seconds. Avoid repeated input. The rooftop soldier approached and repeated attack windups without completing a hit. The player could still enter combat. Elite and boss exclusions are incomplete.
 
 明末：渊虚之羽｜明军中立 MOD
 
@@ -10,17 +14,11 @@
 > **UE4SS for WFF is required. DO NOT use stock upstream UE4SS packages for this mod.**
 > Install **[UE4SS for WFF by Framecore](https://www.nexusmods.com/wuchangfallenfeathers/mods/384?tab=description)**. Generic upstream releases are not supported replacements for this project's WFF environment. Reported compatibility problems include loading Fatal Errors and gamepad/game-cursor initialization failures. Keep the WFF package's game-specific setup; see the dependency explanation below.
 
-A UE4SS Lua mod for **Wuchang: Fallen Feathers (WFF)**. Selected Ming soldiers remain passive until attacked and can retaliate. Config-controlled, enabled by default, with no hotkeys.
-
-《明末：渊虚之羽》明军中立 MOD：让名单内明军不主动攻击白无常，受击后仍可反击。通过配置文件控制，默认开启，无快捷键。
-
-Version **0.3.0** · **MIT License**
-
-**Download / 下载：[Neutral Ming Soldiers on Nexus Mods](https://www.nexusmods.com/wuchangfallenfeathers/mods/496)**
+**MIT License** · [Nexus Mods](https://www.nexusmods.com/wuchangfallenfeathers/mods/496)
 
 [中文安装教程](docs/INSTALL_zh-CN.md) · [Installation](docs/INSTALL_EN.md) · [技术报告](docs/TECHNICAL_REPORT_zh-CN.md) · [Development](docs/DEVELOPMENT.md) · [Changelog](CHANGELOG.md) · [GitHub metadata](docs/GITHUB_METADATA.md)
 
-The whitelist currently contains 53 candidate blueprints. One armored shield-and-spear Ming soldier at 唐王行宫 was player-tested: it did not attack first and retaliated when attacked. Civilian, ordinary-soldier and all-chapter coverage remains incomplete. The final configuration entry was checked in a standalone Lua runtime; a complete in-game retest of that entry is still pending.
+The whitelist currently contains 53 candidate blueprints. In an earlier build, one armored shield-and-spear Ming soldier at 唐王行宫 was player-tested: it did not attack first and retaliated when attacked. Civilian, ordinary-soldier and all-chapter coverage remains incomplete. The final configuration entry was checked in a standalone Lua runtime; a complete in-game retest of that entry is still pending.
 
 ## Install and configure
 
@@ -49,6 +47,8 @@ Edit `NeutralHumansDemo/Scripts/config.lua`:
 ```lua
 return {
     enabled = true,
+    testReload = true,
+    manualOnly = true,
 }
 ```
 
@@ -60,7 +60,7 @@ Tested development environment: PC Game Pass / WinGDK package 1.13.2.0, engine 5
 
 1. Match exact blueprint class names from `targets.lua` and check the instance's original attitude toward the player.
 2. Save the selected hostile instance's sight/hearing flags, clear existing targets, and disable normal sight/hearing acquisition.
-3. Reapply passive settings after AI configuration reloads and process new instances using initialization hooks and a periodic scan.
+3. Check the 276 candidate paths once per command and skip unloaded instances.
 4. Restore the original flags after `AfterTakeDamage`, allowing the game's combat logic to retaliate.
 
 Suppression also affects acquisition of other NPCs. Any damage source can trigger restoration. Instances do not automatically become passive again after combat. Forced targets, alarms and special AI need more testing. No shared faction table, original PAK or damage value is edited, and the mod has no save-writing code.
@@ -83,7 +83,7 @@ Build the player archive with Python 3:
 python build_release.py
 ```
 
-Output: `dist/Neutral-Ming-Soldiers-0.3.0.zip`. Python's standard library is sufficient. The ZIP includes the mod, player documentation, technical report and MIT license. Generated archives are ignored by Git and can be distributed as release assets.
+Output: `dist/Neutral-Ming-Soldiers-0.4.0.zip`. Python's standard library is sufficient. The ZIP includes the mod, player documentation, technical report and MIT license. Generated archives are ignored by Git and can be distributed as release assets.
 
 Game assets, saves, raw logs, crash dumps, extracted SDK/usmap files, research tool binaries and other mods are not included. UE4SS for WFF is a separate dependency.
 

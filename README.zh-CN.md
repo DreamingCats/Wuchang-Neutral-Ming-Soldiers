@@ -1,6 +1,10 @@
-# Wuchang: Fallen Feathers — Neutral Ming Soldiers Mod
+# v0.4.0 · Wuchang: Fallen Feathers — Neutral Ming Soldiers Mod
 
-**2026-12-12 手动测试快照。** 保留随包的六个 Lua 文件和 enabled.txt。载入场景后在控制台输入 `ming_neutral_reload` 一次，换图或重生后重新执行。此版不自动扫描。行宫后山测试中未见实际攻击，仍有攻击起手和战斗状态。命令执行时可能停顿约 10 秒。下文为早期 0.3.0 的说明，启动方式和测试结果以本段为准。
+**手动启用 · 2026-12-12 · 需要 UE4SS for WFF**
+
+载入场景后，打开游戏控制台（本机为 F10），输入 `ming_neutral_reload` 一次。换图、重生或刷出新士兵后需重新执行。保留随包的六个 Lua 文件和 `enabled.txt`，不要沿用旧版配置。
+
+**已知限制**　执行命令时可能停顿约 10 秒，请勿连续输入。行宫后山屋顶测试中没有观察到完整攻击，但士兵仍会靠近、反复起手，无常仍可能进入战斗。尚未排除全部精英和 BOSS。
 
 明末：渊虚之羽｜明军中立 MOD
 
@@ -10,17 +14,13 @@
 > **必须安装 UE4SS for WFF，不能使用原版 UE4SS 通用发行包作为本 MOD 的前置。**
 > 请下载 **[Framecore 的 UE4SS for WFF](https://www.nexusmods.com/wuchangfallenfeathers/mods/384?tab=description)**。本项目不支持用原版通用包替换 WFF 专用环境。相关构建曾被报告有加载 Fatal Error、手柄启动无响应和游戏光标异常；请保留专用包的游戏适配设置，原因详见下文。
 
-《明末：渊虚之羽》（**Wuchang: Fallen Feathers / WFF**）的 UE4SS Lua MOD，让名单内原本敌对的明军不主动攻击白无常，受击后仍可反击。通过配置文件控制，默认开启，无快捷键。
-
-当前版本 **0.3.0** · **MIT 许可证**
-
-**下载：[Nexus Mods — Neutral Ming Soldiers](https://www.nexusmods.com/wuchangfallenfeathers/mods/496)**
+**MIT 许可证** · [Nexus Mods](https://www.nexusmods.com/wuchangfallenfeathers/mods/496)
 
 [玩家安装教程](docs/INSTALL_zh-CN.md) · [技术报告](docs/TECHNICAL_REPORT_zh-CN.md) · [开发说明（英文）](docs/DEVELOPMENT.md) · [更新记录](CHANGELOG.md) · [GitHub 发布元数据](docs/GITHUB_METADATA.md)
 
 项目目标是让正常明军和百姓不主动攻击白无常，受到攻击后仍能反击。当前名单包含 **53 个候选蓝图**，并非已经逐一核实的全部正常角色。
 
-**已实测通过：** 唐王行宫的一名铠甲枪盾明军不主动攻击白无常，受到主角攻击后会反击。其他普通士兵、百姓及全章节覆盖尚未全部验证。最终配置入口已通过独立 Lua 检查，配置版的完整游戏内复测仍待完成。
+**旧版个案：** 唐王行宫的一名铠甲枪盾明军不主动攻击白无常，受到主角攻击后会反击。其他普通士兵、百姓及全章节覆盖尚未全部验证。最终配置入口已通过独立 Lua 检查，配置版的完整游戏内复测仍待完成。
 
 ## 安装与配置
 
@@ -49,6 +49,8 @@
 ```lua
 return {
     enabled = true,
+    testReload = true,
+    manualOnly = true,
 }
 ```
 
@@ -60,7 +62,7 @@ return {
 
 1. 精确匹配 `targets.lua` 中的蓝图类名，并检查实例原本对玩家的关系。
 2. 对选中的敌对实例保存视觉、听觉开关，清理已有目标，关闭正常的视觉、听觉主动索敌。
-3. AI 配置重载后补回被动设置，通过初始化 hook 和周期扫描处理新实例。
+3. 仅在执行命令时检查 276 个候选实例路径，跳过未加载的实例。
 4. 收到 `AfterTakeDamage` 回调后恢复原始开关，由游戏自身的战斗逻辑执行反击。
 
 感知关闭也会影响角色发现其他 NPC。任何伤害来源都可能触发恢复，脱战后不会自动再次中立。剧情强制目标、警报及特殊 AI 仍需进一步验证。本 MOD 不修改公共阵营表、原版 PAK 或伤害数值，也没有主动写入存档的代码。
@@ -83,7 +85,7 @@ LICENSE                MIT 许可证
 python build_release.py
 ```
 
-输出为 `dist/Neutral-Ming-Soldiers-0.3.0.zip`，仅需 Python 标准库。压缩包包含 MOD、玩家说明、技术报告及 MIT 许可证。生成的压缩包已被 Git 忽略，可作为发布附件分发。
+输出为 `dist/Neutral-Ming-Soldiers-0.4.0.zip`，仅需 Python 标准库。压缩包包含 MOD、玩家说明、技术报告及 MIT 许可证。生成的压缩包已被 Git 忽略，可作为发布附件分发。
 
 仓库不包含游戏资源、存档、原始日志、崩溃转储、提取的 SDK/usmap、研究工具二进制或其他 MOD。UE4SS for WFF 作为独立前置安装。
 

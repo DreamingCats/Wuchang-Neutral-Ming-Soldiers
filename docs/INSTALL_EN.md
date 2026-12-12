@@ -1,16 +1,20 @@
-# Neutral Ming Soldiers for WUCHANG: Fallen Feathers
+# v0.4.0 · Neutral Ming Soldiers for WUCHANG: Fallen Feathers
 
-**2026-12-12 manual test snapshot.** Keep all six Lua files and enabled.txt. Run `ming_neutral_reload` once in the game console after the area loads and again after travel or respawn. No automatic scanning. The rooftop test showed windups and combat entry without a completed attack. The command can stall for about 10 seconds. This note supersedes the activation instructions and test results for 0.3.0 below.
+**Manual activation · 2026-12-12 · Requires UE4SS for WFF**
 
-Version 0.3.0 — configuration-controlled UE4SS Lua mod.
+After loading an area, open the game console (F10 on the tested system) and run `ming_neutral_reload` once. Repeat after travel, respawn or new spawns. Keep all six Lua files and `enabled.txt`. Use the supplied config.
+
+**Known limits**　The command may stall the game for about 10 seconds. Avoid repeated input. The rooftop soldier approached and repeated attack windups without completing a hit. The player could still enter combat. Elite and boss exclusions are incomplete.
+
+Version 0.4.0 — manually activated UE4SS Lua mod.
 
 > [!WARNING]
 > **UE4SS for WFF is required. DO NOT use stock upstream UE4SS packages for this mod.**
 > Download **[UE4SS for WFF by Framecore](https://www.nexusmods.com/wuchangfallenfeathers/mods/384?tab=description)** and follow its game-specific setup. Generic upstream packages are not supported replacements; reported problems include loading Fatal Errors and gamepad/game-cursor initialization failures.
 
-Makes selected hostile Ming soldier blueprints passive by temporarily disabling their sight/hearing acquisition. Receiving a damage callback restores the original senses and lets the game's combat logic respond.
+Attempts to suppress sight and hearing on listed hostile soldiers. Receiving a damage callback restores the original senses and lets the game's combat logic respond.
 
-**Player-confirmed test:** one armored Ming shield-and-spear soldier at 唐王行宫 did not initiate an attack and retaliated when attacked. This is an experimental release, not verified coverage of every soldier, civilian or chapter.
+**Earlier build only:** one armored Ming shield-and-spear soldier at 唐王行宫 did not initiate an attack and retaliated when attacked. This is an experimental release, not verified coverage of every soldier, civilian or chapter.
 
 ## Requirements and installation
 
@@ -36,7 +40,7 @@ The following steps install **Neutral Ming Soldiers itself**, assuming [UE4SS fo
    Project_Plague\Binaries\Win64\ue4ss\Mods\NeutralHumansDemo\Scripts\main.lua
    ```
 
-6. Keep `enabled = true` in `Scripts/config.lua`, restart and load your save. No activation hotkey is needed.
+6. Keep `enabled = true` in `Scripts/config.lua`, restart and load your save. Run the console command above.
 
 This placement follows the [Wuchang Minimap author's instructions](https://www.nexusmods.com/wuchangfallenfeathers/mods/420?tab=description), [another Wuchang Lua mod's folder layout](https://www.nexusmods.com/wuchangfallenfeathers/mods/493?tab=description) and [UE4SS's executable-directory convention](https://docs.ue4ss.com/installation-guide.html). These are directory references, not additional mod requirements. **This project's in-game Steam behavior remains untested.**
 
@@ -63,13 +67,15 @@ Use your actual installation drive and path. Merge the release archive's `ue4ss`
          └─ Scripts/
             ├─ main.lua
             ├─ config.lua
+            ├─ ming_instances.lua
+            ├─ ming_policy.lua
             ├─ runtime.lua
             └─ targets.lua
 ```
 
 Avoid extra nesting such as `Mods\NeutralHumansDemo\NeutralHumansDemo\Scripts`. This Lua mod does not go beside the outer launcher or in `Content/Paks/~mods`. Keep `enabled.txt`; if you manage this mod through your own `mods.txt`, check its entry without replacing the whole list. For a custom UE4SS working directory, use its active `Mods` folder instead of rearranging the loader.
 
-Launch and load a save, then allow a second or two for newly loaded instances to be processed. Manual installation is documented; Vortex/FOMOD automation has not been tested.
+Run the command once the level is ready. There is no periodic scanning. Manual installation is documented; Vortex/FOMOD automation has not been tested.
 
 Tested environment: PC Game Pass / WinGDK package `1.13.2.0`, runtime engine `5.1.1`, WFF package `1.79`, core UE4SS `3.0.1 Beta / cac01ee2`. Package and core versions are separate identifiers. Steam and other builds remain unverified. Keep an already working WFF installation instead of replacing it for this archive.
 
@@ -84,14 +90,18 @@ Edit `ue4ss/Mods/NeutralHumansDemo/Scripts/config.lua` with a text editor:
 ```lua
 return {
     enabled = true,
+    testReload = true,
+    manualOnly = true,
 }
 ```
 
 Use lowercase `true` to enable or `false` to disable, without quotes. Keep the `.lua` extension and save as UTF-8. **Fully exit and restart the game after editing.** Configuration is read once at startup.
 
-There are **no hotkeys** in 0.3.0. F8, F5 and the earlier Ctrl+Alt bindings no longer control this mod. When disabled, the entry point logs its state and installs no runtime hooks or polling.
+There are **no hotkeys** in 0.4.0. F8, F5 and the earlier Ctrl+Alt bindings no longer control this mod. When disabled, the entry point logs its state and installs no runtime hooks or polling.
 
-Search the UE4SS log for `ready v0.3.0: enabled=true` or `v0.3.0 disabled by Scripts/config.lua`. `passive` records application to an instance; `retaliation` records restoration after a damage callback. These entries do not prove every resulting behavior.
+Search the UE4SS log for `ready: manual only` or `v0.4.0 disabled by Scripts/config.lua`. `managed` records application to an instance; `retaliation` records restoration after a damage callback. These entries do not prove every resulting behavior.
+
+Keep `testReload` and `manualOnly` set to `true`. Only change `enabled` to control registration.
 
 ## Updating and removing
 
