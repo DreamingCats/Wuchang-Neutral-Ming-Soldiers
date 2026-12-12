@@ -6,14 +6,10 @@ local damageHook = controllerPath .. ":AfterTakeDamage"
 local configHook = controllerPath .. ":LoadGlobalConfig"
 local initHook = "/Game/DynamicCombatSystem/Blueprints/AI/BP_BaseAI.BP_BaseAI_C:InitGlobalTeamInfo"
 local playerClass = "BP_CombatCharacter_Player_Final_C"
-local playerClassSuffix = "." .. playerClass
-local batchDelayMs, batchLimit, maxAttempts = 50, 4, 12
-
-local records, pending, queue, hooks = {}, {}, {}, {}
-local first, last = 1, 0
-local playerIdentity, playerKey, scheduled, installed
-local playerWaits = 0
-local applied, slowestBatchMs = 0, 0
+local policy = require("ming_policy")
+local paths, hooks, records = {}, {}, {}
+local installed, playerCamp, busy
+for _, path in ipairs(require("ming_instances")) do paths[path] = true end
 
 local function log(message)
     print("[NeutralHumansDemo] " .. message .. "\n")
@@ -33,47 +29,19 @@ local function actorKey(actor)
     return tostring(actor:GetAddress()) .. actor:GetFullName()
 end
 
-local function identify(actor, fullName)
-    return {path = fullName:match("^%S+ (.+)$"), address = actor:GetAddress()}
-end
-
-local function resolve(identity)
-    if not identity or not identity.path then return end
-    local object = StaticFindObject(identity.path)
-    if valid(object) and object:GetAddress() == identity.address then return object end
-end
-
-local policy = require("ming_policy")
-
 local function onGameThread()
     return not IsInGameThread or IsInGameThread()
 end
 
-local function apply(item, playerCamp)
-    local actor = resolve(item.identity)
-    if not actor then records[item.id] = nil; return true end
-
-    local controller = actor.BaseAIController
-    if not valid(controller) then return false end
-    local previous = records[item.id]
-    local done, record = policy.apply(actor, controller, playerCamp, previous)
-    records[item.id] = record
-    if record and record ~= previous then
-        record.identity = item.identity
-        applied = applied + 1
-    end
-    return done
-end
-
 local function onDamage(controller)
-    local actor = valid(controller) and controller.PossesedAI
-    if not valid(actor) then return end
-    local record = records[actorKey(actor)]
-    if record and not record.retaliating and record.controllerAddress == controller:GetAddress() then
-        policy.retaliate(controller, record)
-        record.retaliating = true
-        log("retaliation " .. actor:GetFullName())
-    end
+    if not valid(controller) then return end
+    local record = records[controller:GetAddress()]
+    if not record or record.retaliating then return end
+    local actor = controller.PossesedAI
+    if not valid(actor) or record.id ~= actorKey(actor) then return end
+    record.retaliating = true
+    policy.retaliate(controller, record)
+    log("retaliation " .. actor:GetFullName())
 end
 
 local function dispatch(callback, context)
@@ -95,256 +63,112 @@ local function register(path, callback)
     if ok then hooks[path] = true end
 end
 
-local function push(item)
-    last = last + 1
-    queue[last] = item
-end
-
-local scheduleBatch
-
-local function queueIdentity(id, identity)
-    if pending[id] then return end
-    local item = {id = id, identity = identity, attempts = 0}
-    pending[id] = item
-    push(item)
-    scheduleBatch()
-end
-
-local function enqueue(actor, name)
-    name = name or className(actor)
-    if not name or not targets[name:lower()] then return end
-    local fullName = actor:GetFullName()
-    if not fullName:find(":PersistentLevel.", 1, true) then return end
-    local identity = identify(actor, fullName)
-    if not identity.path then return end
-    local id = tostring(identity.address) .. fullName
-    queueIdentity(id, identity)
-end
-
-local function readPlayerCamp(pawn)
+local function readCamp()
+    local pawn = FindFirstOf(playerClass)
     if not valid(pawn) then return end
     local behavior = pawn.BehaviorComponent
     if not valid(behavior) then return end
     local camp = behavior.Camp:ToString()
-    if camp ~= "" then return camp end
+    if camp ~= "" and camp ~= "None" then return camp end
 end
 
--- Crash-isolation mode. No startup lookups, timers, BeginPlay or config hooks.
--- Resolve only named map instances during the console call, never from a timer.
-local function applyManual(candidate)
-    assert(onGameThread(), "manual pass requires the game thread")
-    local camp = assert(readPlayerCamp(FindFirstOf(playerClass)), "player not ready")
-    local list = require("ming_instances")
-    local count, skipped, active, failed = 0, 0, 0, 0
-    local function visit(path)
-        local actor = StaticFindObject(path)
-        if not valid(actor) then return end
-        local name = className(actor)
-        if not name or not targets[name:lower()] then return end
-        local full = actor:GetFullName()
-        if full:match("^%S+ (.+)$") ~= path then return end
-        local controller = actor.BaseAIController
-        if not valid(controller) then skipped = skipped + 1; return end
-        local id = actorKey(actor)
-        local previous = records[id]
-        if previous and previous.controllerAddress == controller:GetAddress() and previous.retaliating then
-            return
-        end
-        local done, record = candidate.apply(actor, controller, camp, previous)
-        records[id] = record
-        if not done then skipped = skipped + 1 end
-        if record then
-            active = active + 1
-            if record ~= previous then
-                count = count + 1
-                log("managed " .. full)
-            end
-        end
+-- Do not retain engine objects across callbacks.
+local function visit(actor)
+    if not valid(actor) or not playerCamp then return end
+    local full = actor:GetFullName()
+    if not paths[full:match("^%S+ (.+)$")] then return end
+    local name = className(actor)
+    if not name or not targets[name:lower()] then return end
+    local controller = actor.BaseAIController
+    if not valid(controller) then return end
+    local address = controller:GetAddress()
+    local id = tostring(actor:GetAddress()) .. full
+    local previous = records[address]
+    if previous and previous.id ~= id then previous = nil end
+    if previous and previous.retaliating then return end
+    local _, record = policy.apply(actor, controller, playerCamp, previous)
+    if record then
+        record.id = id
+        if not previous then log("managed " .. full) end
     end
-    register(damageHook, onDamage)
-    assert(hooks[damageHook], "damage hook unavailable; no AI changed")
-    policy = candidate
-    for _, path in ipairs(list) do
-        local ok, err = pcall(visit, path)
-        if not ok then
-            failed = failed + 1
-            if failed <= 3 then log("manual error " .. path .. " " .. tostring(err)) end
-        end
-    end
-    return string.format("policy reloaded, manual pass: managed=%d new=%d unready=%d errors=%d", active, count, skipped, failed)
+    records[address] = record
+    return record ~= nil
 end
 
--- Optional local development command. Never restart UE4SS or clear package.loaded.
-local function installReload(manualOnly)
-    local source = debug.getinfo(installReload, "S").source
-    local directory = source:match("^@(.+[/\\])runtime%.lua$")
-    local path = directory and directory .. "ming_policy.lua"
-        or assert(package.searchpath("ming_policy", package.path))
-    local function reload(_, args, ar)
-        local ok, result = pcall(function()
-            assert(#args == 0, "this command takes no arguments")
-            local candidate = assert(loadfile(path, "t", {}))()
-            assert(type(candidate) == "table" and type(candidate.apply) == "function"
-                and type(candidate.retaliate) == "function", "invalid policy")
-            if manualOnly then return applyManual(candidate) end
-            ExecuteInGameThread(function()
-                policy = candidate
-                local count = 0
-                for id, record in pairs(records) do
-                    if not record.retaliating then
-                        queueIdentity(id, record.identity)
-                        count = count + 1
-                    end
-                end
-                log("policy reloaded, queued " .. count .. " managed soldier(s)")
-            end)
-        end)
-        local message = ok and (result or "policy reload scheduled") or "reload rejected: " .. tostring(result)
-        log(message)
-        if ar then ar:Log("[NeutralHumansDemo] " .. message) end
-        return true
-    end
-    RegisterConsoleCommandHandler("ming_neutral_reload", reload)
-    log("test command ready: ming_neutral_reload")
+local function processActor(actor)
+    if busy then return end
+    busy = true
+    local ok, result = pcall(visit, actor)
+    busy = false
+    if not ok then log("actor skipped: " .. tostring(result)) end
+    return ok and result
 end
 
 local function ensureHooks()
     register(damageHook, onDamage)
-    register(initHook, enqueue)
+    register(initHook, processActor)
     register(configHook, function(controller)
-        if valid(controller) then enqueue(controller.PossesedAI) end
+        if valid(controller) then processActor(controller.PossesedAI) end
     end)
     return hooks[damageHook] and hooks[initHook] and hooks[configHook]
 end
 
-local function onPlayerReady(pawn)
-    local camp = readPlayerCamp(pawn)
-    if not camp then return end
-    local fullName = pawn:GetFullName()
-    local identity = identify(pawn, fullName)
-    if not identity.path then return end
-    local id = tostring(identity.address) .. fullName
-    if playerKey == id then return camp end
-    playerKey = id
-    playerIdentity = identity
-    ensureHooks()
-    -- Catch up once for this player. Subsequent soldiers arrive through AI events.
+local function catchUp(reason)
+    local managed = 0
     for _, actor in ipairs(FindAllOf("BP_BaseAI_C") or {}) do
-        enqueue(actor)
+        if processActor(actor) then managed = managed + 1 end
     end
-    log("player bootstrap complete")
-    return camp
+    log(reason .. " managed=" .. managed)
+end
+
+-- Only check readiness while waiting for gameplay and the Blueprint hooks.
+local function bootstrap()
+    if playerCamp or not onGameThread() then return end
+    local camp = readCamp()
+    if not camp or not ensureHooks() then return end
+    playerCamp = camp
+    catchUp("automatic")
 end
 
 local function waitForPlayer()
     ExecuteWithDelay(2000, function()
         ExecuteInGameThread(function()
-            if playerKey then return end
-            local pawn = FindFirstOf(playerClass)
-            if valid(pawn) then
-                local ok, err = pcall(onPlayerReady, pawn)
-                if not ok then log("ERROR " .. tostring(err)) end
-            end
-            if not playerKey then waitForPlayer() end
+            local ok, err = pcall(bootstrap)
+            if not ok then log("startup error: " .. tostring(err)) end
+            if not playerCamp then waitForPlayer() end
         end)
     end)
 end
 
-local function processBatch()
-    scheduled = false
-    if first > last then return end
-    local pausedAt = os.clock()
-    local playerCamp = readPlayerCamp(resolve(playerIdentity))
-    if not playerCamp then
-        playerCamp = onPlayerReady(FindFirstOf(playerClass))
-        if not playerCamp then
-            playerWaits = playerWaits + 1
-            if playerWaits < 16 then
-                scheduleBatch(500)
-            else
-                log("player unavailable; deferred " .. (last - first + 1) .. " AI event(s)")
-                pending, queue = {}, {}
-                first, last, playerWaits = 1, 0, 0
-            end
-            return
-        end
-    end
-    playerWaits = 0
-    local ready = ensureHooks()
-    local stop = math.min(last, first + batchLimit - 1)
-    while first <= stop do
-        local item = queue[first]
-        queue[first] = nil
-        first = first + 1
-        if pending[item.id] == item then
-            item.attempts = item.attempts + 1
-            local ok, done = true, false
-            if ready then ok, done = pcall(apply, item, playerCamp) end
-            if not ok then log("ERROR " .. tostring(done)) end
-            if not ok or done or item.attempts >= maxAttempts then
-                pending[item.id] = nil
-                if ok and not done then log("initialization timed out for " .. item.id) end
-            else
-                push(item)
-            end
-        end
-        if os.clock() - pausedAt >= 0.002 then break end
-    end
-    slowestBatchMs = math.max(slowestBatchMs, (os.clock() - pausedAt) * 1000)
-    if first <= last then
-        scheduleBatch()
-    else
-        first, last = 1, 0
-        if applied > 0 then
-            log(string.format("initialized %d soldier(s), slowest batch %.1f ms on Lua clock", applied, slowestBatchMs))
-        end
-        applied, slowestBatchMs = 0, 0
-    end
-end
-
-scheduleBatch = function(delay)
-    if scheduled then return end
-    scheduled = true
-    ExecuteWithDelay(delay or batchDelayMs, function()
-        ExecuteInGameThread(function()
-            local ok, err = pcall(processBatch)
-            if not ok then
-                pending, queue = {}, {}
-                first, last = 1, 0
-                log("batch stopped after Lua error: " .. tostring(err))
-            end
+local function installReload()
+    local source = debug.getinfo(installReload, "S").source
+    local directory = source:match("^@(.+[/\\])runtime%.lua$")
+    local path = directory and directory .. "ming_policy.lua"
+        or assert(package.searchpath("ming_policy", package.path))
+    local function reload(_, args)
+        local ok, result = pcall(function()
+            assert(#args == 0, "this command takes no arguments")
+            local candidate = assert(loadfile(path, "t", {}))()
+            assert(type(candidate) == "table" and type(candidate.apply) == "function"
+                and type(candidate.retaliate) == "function", "invalid policy")
+            assert(onGameThread() and playerCamp, "player not ready")
+            local camp = assert(readCamp(), "player unavailable")
+            playerCamp, policy = camp, candidate
+            catchUp("policy reloaded")
         end)
-    end)
+        if not ok then log("reload rejected: " .. tostring(result)) end
+        return true
+    end
+    RegisterConsoleCommandHandler("ming_neutral_reload", reload)
 end
 
-function M.install(testReload, manualOnly)
+function M.install()
     if installed then return end
     installed = true
-    if manualOnly then
-        assert(testReload, "manual mode needs the console command")
-        installReload(true)
-        log("ready: manual only, no startup AI or timers")
-        return
-    end
-    RegisterBeginPlayPostHook(guarded(function(actor)
-        local name = className(actor)
-        if not name then return end
-        if name:sub(-#playerClassSuffix) == playerClassSuffix then
-            local identity = identify(actor, actor:GetFullName())
-            ExecuteInGameThread(function()
-                local ok, err = pcall(function() onPlayerReady(resolve(identity)) end)
-                if not ok then log("ERROR " .. tostring(err)) end
-            end)
-        else
-            enqueue(actor, name)
-        end
-    end))
-    if testReload then
-        local ok, err = pcall(installReload)
-        if not ok then log("test command unavailable: " .. tostring(err)) end
-    end
     waitForPlayer()
-    log("ready: player recovery with fresh object lookup; no periodic AI scan")
+    log("v0.4.0 automatic startup enabled")
+    local ok, err = pcall(installReload)
+    if not ok then log("optional console unavailable: " .. tostring(err)) end
 end
 
 return M
