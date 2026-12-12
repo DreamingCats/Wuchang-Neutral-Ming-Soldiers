@@ -1,5 +1,6 @@
--- Set true to enable, false to disable. Restart the game after editing.
--- 开启填 true，关闭填 false（小写，不加引号）；修改后重启游戏。
+-- Local console-only reload test. Ctrl+R also triggers in-game healing.
 return {
     enabled = true,
+    testReload = true,
+    manualOnly = true,
 }

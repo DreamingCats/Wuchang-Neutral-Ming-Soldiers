@@ -1,5 +1,7 @@
 # Neutral Ming Soldiers for WUCHANG: Fallen Feathers
 
+**2026-12-12 manual test snapshot.** Keep all six Lua files and enabled.txt. Run `ming_neutral_reload` once in the game console after the area loads and again after travel or respawn. No automatic scanning. The rooftop test showed windups and combat entry without a completed attack. The command can stall for about 10 seconds. This note supersedes the activation instructions and test results for 0.3.0 below.
+
 Version 0.3.0 — configuration-controlled UE4SS Lua mod.
 
 > [!WARNING]

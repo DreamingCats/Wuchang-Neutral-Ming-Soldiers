@@ -1,5 +1,7 @@
 # Wuchang: Fallen Feathers — Neutral Ming Soldiers Mod
 
+**2026-12-12 手动测试快照。** 保留随包的六个 Lua 文件和 enabled.txt。载入场景后在控制台输入 `ming_neutral_reload` 一次，换图或重生后重新执行。此版不自动扫描。行宫后山测试中未见实际攻击，仍有攻击起手和战斗状态。命令执行时可能停顿约 10 秒。下文为早期 0.3.0 的说明，启动方式和测试结果以本段为准。
+
 明末：渊虚之羽｜明军中立 MOD
 
 [English](README.md) | [简体中文](README.zh-CN.md)
