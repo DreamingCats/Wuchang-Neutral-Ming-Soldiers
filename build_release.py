@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.4.0"
+VERSION = "1.0.0"
 MOD = ROOT / "NeutralHumansDemo"
 SCRIPTS = MOD / "Scripts"
 
@@ -37,7 +37,10 @@ def main():
         ROOT / "docs/UE4SS_DEPENDENCY.md": "docs/UE4SS_DEPENDENCY.md",
         ROOT / "LICENSE": "LICENSE_NeutralMingSoldiers.txt",
     }
-    for name in ("main.lua", "config.lua", "runtime.lua", "ming_policy.lua", "ming_instances.lua", "targets.lua"):
+    scripts = ["main.lua", "config.lua", "runtime.lua", "ming_policy.lua"]
+    for chapter in ("1", "2", "3", "4", "dlc"):
+        scripts.extend([f"ming_chapter{chapter}.lua", f"ming_instances_chapter{chapter}.lua"])
+    for name in scripts:
         contents[SCRIPTS / name] = "ue4ss/Mods/NeutralHumansDemo/Scripts/" + name
 
     output = ROOT / "dist" / f"Neutral-Ming-Soldiers-{VERSION}.zip"

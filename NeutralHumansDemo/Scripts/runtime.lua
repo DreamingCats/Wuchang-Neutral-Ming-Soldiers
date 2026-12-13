@@ -1,15 +1,19 @@
 -- Manage selected soldiers as their AI instances become available.
 local M = {}
-local targets = require("targets")
+
 local controllerPath = "/Game/DynamicCombatSystem/Blueprints/AI/BP_BaseAIController.BP_BaseAIController_C"
 local damageHook = controllerPath .. ":AfterTakeDamage"
 local configHook = controllerPath .. ":LoadGlobalConfig"
 local initHook = "/Game/DynamicCombatSystem/Blueprints/AI/BP_BaseAI.BP_BaseAI_C:InitGlobalTeamInfo"
 local playerClass = "BP_CombatCharacter_Player_Final_C"
 local policy = require("ming_policy")
-local paths, hooks, records = {}, {}, {}
+local hooks, records = {}, {}
 local installed, playerCamp, busy
-for _, path in ipairs(require("ming_instances")) do paths[path] = true end
+local supported = {chapter1=true, chapter2=true, chapter3=true, chapter4=true, chapterdlc=true}
+local function chapterOf(path)
+    local folder, level = path:match("^/Game/Maps/(Chapter%w+)_logic/(Chapter%w+)_")
+    if folder and folder == level then return folder:lower() end
+end
 
 local function log(message)
     print("[NeutralHumansDemo] " .. message .. "\n")
@@ -76,7 +80,11 @@ end
 local function visit(actor)
     if not valid(actor) or not playerCamp then return end
     local full = actor:GetFullName()
-    if not paths[full:match("^%S+ (.+)$")] then return end
+    local path = full:match("^%S+ (.+:PersistentLevel%..+)$")
+    local chapter = path and chapterOf(path)
+    if not supported[chapter] then return end
+    if not require("ming_instances_" .. chapter)[path] then return end
+    local targets = require("ming_" .. chapter)
     local name = className(actor)
     if not name or not targets[name:lower()] then return end
     local controller = actor.BaseAIController
@@ -89,7 +97,7 @@ local function visit(actor)
     local _, record = policy.apply(actor, controller, playerCamp, previous)
     if record then
         record.id = id
-        if not previous then log("managed " .. full) end
+        if not previous then log("managed gated=" .. tostring(record.gated) .. " " .. full) end
     end
     records[address] = record
     return record ~= nil
@@ -166,7 +174,7 @@ function M.install()
     if installed then return end
     installed = true
     waitForPlayer()
-    log("v0.4.0 automatic startup enabled")
+    log("v1.0.0 automatic startup enabled")
     local ok, err = pcall(installReload)
     if not ok then log("optional console unavailable: " .. tostring(err)) end
 end

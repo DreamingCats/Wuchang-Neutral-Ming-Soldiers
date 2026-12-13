@@ -1,12 +1,8 @@
-# v0.4.0 · Neutral Ming Soldiers for WUCHANG: Fallen Feathers
+# v1.0.0 · Neutral Ming Soldiers for WUCHANG: Fallen Feathers
 
-**Manual activation · 2026-12-12 · Requires UE4SS for WFF**
+Enabled automatically when you load a save. The optional console command `ming_neutral_reload` reloads `ming_policy.lua` only. Restart after changing configuration, lists or other scripts.
 
-After loading an area, open the game console (F10 on the tested system) and run `ming_neutral_reload` once. Repeat after travel, respawn or new spawns. Keep all six Lua files and `enabled.txt`. Use the supplied config.
-
-**Known limits**　The command may stall the game for about 10 seconds. Avoid repeated input. The rooftop soldier approached and repeated attack windups without completing a hit. The player could still enter combat. Elite and boss exclusions are incomplete.
-
-Version 0.4.0 — manually activated UE4SS Lua mod.
+**Test scope**　PC Game Pass (WinGDK), Chapter 1, rooftop behind Tang Palace. The tester reported normal behavior with the chapter-based rules. Steam, other chapters and quest progression have not been fully tested.
 
 > [!WARNING]
 > **UE4SS for WFF is required. DO NOT use stock upstream UE4SS packages for this mod.**
@@ -40,7 +36,7 @@ The following steps install **Neutral Ming Soldiers itself**, assuming [UE4SS fo
    Project_Plague\Binaries\Win64\ue4ss\Mods\NeutralHumansDemo\Scripts\main.lua
    ```
 
-6. Keep `enabled = true` in `Scripts/config.lua`, restart and load your save. Run the console command above.
+6. Keep `enabled = true` in `Scripts/config.lua`, restart and load your save.
 
 This placement follows the [Wuchang Minimap author's instructions](https://www.nexusmods.com/wuchangfallenfeathers/mods/420?tab=description), [another Wuchang Lua mod's folder layout](https://www.nexusmods.com/wuchangfallenfeathers/mods/493?tab=description) and [UE4SS's executable-directory convention](https://docs.ue4ss.com/installation-guide.html). These are directory references, not additional mod requirements. **This project's in-game Steam behavior remains untested.**
 
@@ -67,15 +63,15 @@ Use your actual installation drive and path. Merge the release archive's `ue4ss`
          └─ Scripts/
             ├─ main.lua
             ├─ config.lua
-            ├─ ming_instances.lua
+            ├─ ming_instances_chapter*.lua
             ├─ ming_policy.lua
             ├─ runtime.lua
-            └─ targets.lua
+            └─ ming_chapter*.lua
 ```
 
 Avoid extra nesting such as `Mods\NeutralHumansDemo\NeutralHumansDemo\Scripts`. This Lua mod does not go beside the outer launcher or in `Content/Paks/~mods`. Keep `enabled.txt`; if you manage this mod through your own `mods.txt`, check its entry without replacing the whole list. For a custom UE4SS working directory, use its active `Mods` folder instead of rearranging the loader.
 
-Run the command once the level is ready. There is no periodic scanning. Manual installation is documented; Vortex/FOMOD automation has not been tested.
+ There is no periodic scanning. Manual installation is documented; Vortex/FOMOD automation has not been tested.
 
 Tested environment: PC Game Pass / WinGDK package `1.13.2.0`, runtime engine `5.1.1`, WFF package `1.79`, core UE4SS `3.0.1 Beta / cac01ee2`. Package and core versions are separate identifiers. Steam and other builds remain unverified. Keep an already working WFF installation instead of replacing it for this archive.
 
@@ -90,18 +86,14 @@ Edit `ue4ss/Mods/NeutralHumansDemo/Scripts/config.lua` with a text editor:
 ```lua
 return {
     enabled = true,
-    testReload = true,
-    manualOnly = true,
 }
 ```
 
 Use lowercase `true` to enable or `false` to disable, without quotes. Keep the `.lua` extension and save as UTF-8. **Fully exit and restart the game after editing.** Configuration is read once at startup.
 
-There are **no hotkeys** in 0.4.0. F8, F5 and the earlier Ctrl+Alt bindings no longer control this mod. When disabled, the entry point logs its state and installs no runtime hooks or polling.
+There are **no hotkeys** in 1.0.0. F8, F5 and the earlier Ctrl+Alt bindings no longer control this mod. When disabled, the entry point logs its state and installs no runtime hooks or polling.
 
-Search the UE4SS log for `ready: manual only` or `v0.4.0 disabled by Scripts/config.lua`. `managed` records application to an instance; `retaliation` records restoration after a damage callback. These entries do not prove every resulting behavior.
-
-Keep `testReload` and `manualOnly` set to `true`. Only change `enabled` to control registration.
+Search the UE4SS log for `automatic startup enabled` or `v1.0.0 disabled by Scripts/config.lua`. `managed` records application to an instance; `retaliation` records restoration after a damage callback. These entries do not prove every resulting behavior.
 
 ## Updating and removing
 
@@ -111,7 +103,7 @@ To uninstall, exit the game and move only `ue4ss/Mods/NeutralHumansDemo` to the 
 
 ## Known limits
 
-- The whitelist contains 53 candidate blueprints, not a visually audited list of all normal humans. Civilian and all-chapter coverage remain incomplete.
+- The whitelist contains 245 candidate instance paths, not a visually audited list of all normal humans. Civilian and all-chapter coverage remain incomplete.
 - An ordinary soldier was reported to attack during earlier testing affected by a camera hotkey conflict. That case has not been retested with all variables controlled.
 - Sight/hearing suppression also affects acquisition of other NPCs. This is not a player-only team-attitude filter.
 - Any damage source reaching the callback can restore senses. The instance does not automatically return to passive after combat ends.
