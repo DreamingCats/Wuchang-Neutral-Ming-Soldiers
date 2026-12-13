@@ -8,7 +8,9 @@ Keep the existing `NeutralHumansDemo` deployment directory and module names when
 
 ## Build
 
-GitHub Actions runs `build_release.py` only on pushes to `main`, including merges. Download the installable ZIP from **Actions → Build mod ZIP → Artifacts**. The workflow does not publish a GitHub Release. Check the version in `build_release.py` before merging.
+Pushes to `main` build the installable ZIP under **Actions → Build mod ZIP → Artifacts**. Pushes to `develop` do not run the workflow.
+
+To publish after merging, tag the merged commit on `main` with `v` followed by `VERSION` from `build_release.py` (for example, `v1.0.0`). Push the tag. The tag workflow checks the version and main history, builds once and attaches that run's ZIP to a new GitHub Release with generated notes. Existing releases are never overwritten.
 
 Use Python 3 with no additional packages:
 

@@ -3,6 +3,7 @@ name: Build mod ZIP
 'on':
   push:
     branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -10,17 +11,60 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.ref_type == 'tag' && '0' || '1' }}
+
+      - name: Require a version tag on main
+        if: github.ref_type == 'tag'
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'from build_release import VERSION; print(VERSION)')
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected tag v$version for this build"
+            exit 1
+          fi
+          git merge-base --is-ancestor HEAD origin/main || {
+            echo "::error::Tag must point to a commit on main"
+            exit 1
+          }
 
       - name: Build and verify mod ZIP
         run: python3 build_release.py
 
       - name: Upload installable ZIP
+        id: upload
         uses: actions/upload-artifact@v7
         with:
           path: dist/Neutral-Ming-Soldiers-*.zip
           archive: false
           if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: dist
+          merge-multiple: true
+          skip-decompress: true
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          zip="dist/Neutral-Ming-Soldiers-${GITHUB_REF_NAME#v}.zip"
+          test -s "$zip"
+          gh release create "$GITHUB_REF_NAME" "$zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
