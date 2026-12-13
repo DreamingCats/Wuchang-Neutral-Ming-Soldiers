@@ -6,9 +6,12 @@
 
 **测试范围**　玩家在 PC Game Pass（WinGDK）版实测确认，唐王行宫·行宫后山屋顶和普元寺门后的明军均通过中立测试。Steam 版、其他章节和全部任务流程尚未逐一验证。
 
-[▶ 查看实机演示（MP4，17 秒）](docs/media/ming-demo.mp4)
+## 实机演示
 
-[![白无常与明军在行宫后山屋顶同框](docs/media/ming-demo.jpg)](docs/media/ming-demo.mp4)
+| 唐王行宫 · 行宫后山屋顶 | 普元寺 · 山门后 |
+| :---: | :---: |
+| [![唐王行宫 · 行宫后山屋顶](docs/media/明军中立-唐王行宫.gif)](docs/media/明军中立-唐王行宫.mp4?raw=true) | [![普元寺 · 山门后](docs/media/明军中立-普元寺.gif)](docs/media/明军中立-普元寺.mp4?raw=true) |
+| [下载完整视频 · MP4 · 17 秒](docs/media/明军中立-唐王行宫.mp4?raw=true) | [下载完整视频 · MP4 · 15 秒](docs/media/明军中立-普元寺.mp4?raw=true) |
 
 ## 安装
 

@@ -6,9 +6,12 @@ Aims to keep ordinary Ming soldiers neutral until attacked while preserving dama
 
 **Test scope**　On PC Game Pass (WinGDK), the tester confirmed that Ming soldiers remained neutral both on the rooftop behind Tang Palace and just inside the gate of Puyuan Temple (普元寺). Steam, other chapters and quest progression have not been fully tested.
 
-[▶ Watch the gameplay demo (MP4, 17 seconds)](docs/media/ming-demo.mp4)
+## Gameplay demos
 
-[![Wuchang beside a Ming soldier on the rooftop](docs/media/ming-demo.jpg)](docs/media/ming-demo.mp4)
+| Tang Palace · Rear hillside rooftop | Puyuan Temple · Inside the gate |
+| :---: | :---: |
+| [![Tang Palace · Rear hillside rooftop](docs/media/明军中立-唐王行宫.gif)](docs/media/明军中立-唐王行宫.mp4?raw=true) | [![Puyuan Temple · Inside the gate](docs/media/明军中立-普元寺.gif)](docs/media/明军中立-普元寺.mp4?raw=true) |
+| [Download full MP4 · 17 s](docs/media/明军中立-唐王行宫.mp4?raw=true) | [Download full MP4 · 15 s](docs/media/明军中立-普元寺.mp4?raw=true) |
 
 ## Installation
 
