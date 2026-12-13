@@ -8,10 +8,13 @@ Aims to keep ordinary Ming soldiers neutral until attacked while preserving dama
 
 ## Gameplay demos
 
-| Tang Palace · Rear hillside rooftop | Puyuan Temple · Inside the gate |
-| :---: | :---: |
-| [![Tang Palace · Rear hillside rooftop](docs/media/明军中立-唐王行宫.gif)](docs/media/明军中立-唐王行宫.mp4?raw=true) | [![Puyuan Temple · Inside the gate](docs/media/明军中立-普元寺.gif)](docs/media/明军中立-普元寺.mp4?raw=true) |
-| [Download full MP4 · 17 s](docs/media/明军中立-唐王行宫.mp4?raw=true) | [Download full MP4 · 15 s](docs/media/明军中立-普元寺.mp4?raw=true) |
+### Tang Palace · Rear hillside rooftop
+
+https://github.com/user-attachments/assets/3aa9ae23-3897-4325-802a-00a66981b877
+
+### Puyuan Temple · Inside the gate
+
+https://github.com/user-attachments/assets/ef869604-0a64-4df2-8650-d644f7345efc
 
 ## Installation
 

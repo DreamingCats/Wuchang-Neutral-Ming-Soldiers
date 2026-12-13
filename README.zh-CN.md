@@ -8,10 +8,13 @@
 
 ## 实机演示
 
-| 唐王行宫 · 行宫后山屋顶 | 普元寺 · 山门后 |
-| :---: | :---: |
-| [![唐王行宫 · 行宫后山屋顶](docs/media/明军中立-唐王行宫.gif)](docs/media/明军中立-唐王行宫.mp4?raw=true) | [![普元寺 · 山门后](docs/media/明军中立-普元寺.gif)](docs/media/明军中立-普元寺.mp4?raw=true) |
-| [下载完整视频 · MP4 · 17 秒](docs/media/明军中立-唐王行宫.mp4?raw=true) | [下载完整视频 · MP4 · 15 秒](docs/media/明军中立-普元寺.mp4?raw=true) |
+### 唐王行宫 · 行宫后山屋顶
+
+https://github.com/user-attachments/assets/3aa9ae23-3897-4325-802a-00a66981b877
+
+### 普元寺 · 山门后
+
+https://github.com/user-attachments/assets/ef869604-0a64-4df2-8650-d644f7345efc
 
 ## 安装
 
