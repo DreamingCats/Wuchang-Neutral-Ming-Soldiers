@@ -10,11 +10,11 @@
 
 ## 代码与运行边界
 
-- 内部部署名固定为 `NeutralHumansDemo`。保留 `enabled.txt`。脚本在 `NeutralHumansDemo/Scripts/`，入口为 `main.lua`，配置为 `config.lua`，调度和对象生命周期在 `runtime.lua`，规则在 `ming_policy.lua`，精确类名单在 `targets.lua`。
+- 内部部署名固定为 `NeutralHumansDemo`。保留 `enabled.txt`。脚本在 `NeutralHumansDemo/Scripts/`，入口为 `main.lua`，配置为 `config.lua`，调度和对象生命周期在 `runtime.lua`，规则在 `ming_policy.lua`，按章加载 `ming_chapter*.lua` 和 `ming_instances_chapter*.lua`。
 - 使用 **UE4SS for WFF**，沿用已有适配设置。只部署本模组目录，不修改小地图、其他模组、全局快捷键、UE4SS 配置或存档。不要使用 `Restart All Mods`。不要擅自关闭游戏或中断着色器编译。
 - 避免周期性遍历全部 AI。优先按关卡或初始化事件处理，限制每批工作和重试次数。跨延迟只保存身份信息，在游戏线程重新解析对象并复核地址，不持有旧 UObject 包装器。
 - 既往崩溃涉及原生队伍写入、对象构造回调及跨关卡对象访问。未经独立验证不要恢复这些路径。Lua 的 `pcall` 无法拦截原生访问异常。参阅 [技术报告](docs/TECHNICAL_REPORT_zh-CN.md) 和交接记录。
-- v0.4.0 保留 `manualOnly = true` 和 `testReload = true`。实测 Ctrl+R 会喝血瓶，不再绑定该组合。仅用控制台命令 `ming_neutral_reload` 热重载自包含的 `ming_policy.lua`，保留 `apply` 和 `retaliate` 接口。发布包不携带快捷键。
+- 在 develop 开发和测试，测试完成后通过合并更新 main。安装后默认启用，保留策略热重载。实测 Ctrl+R 会喝血瓶，不再绑定该组合。仅用控制台命令 `ming_neutral_reload` 热重载自包含的 `ming_policy.lua`，保留 `apply` 和 `retaliate` 接口。发布包不携带快捷键。
 
 ## 验证与交付
 
@@ -22,6 +22,7 @@
 
 ```sh
 lua tests/verify_release.lua NeutralHumansDemo/Scripts
+lua tests/verify_runtime.lua NeutralHumansDemo/Scripts
 ```
 
 - 需要构建发布包时运行 `python build_release.py`。它会更新技术报告名单附录并写入 `dist/`。核对版本和文件清单，避免覆盖需保留的旧包。名单数量变化时同步更新构建断言、测试与文档。

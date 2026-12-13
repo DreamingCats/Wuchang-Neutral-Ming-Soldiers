@@ -2,11 +2,13 @@
 
 ## Repository scope
 
-The deployable implementation is entirely in `NeutralHumansDemo/Scripts`: `main.lua` gates startup using `config.lua`, `runtime.lua` manages instances, and `targets.lua` holds exact class names. The instance list in `ming_instances.lua` and rules in `ming_policy.lua` complete the six required scripts.
+The default entry waits for player and hook readiness, checks loaded AI once and handles subsequent initialization events. Each actor’s map path selects a chapter instance list and class list. The original targets.lua and ming_instances.lua are reference data only. The optional ming_neutral_reload command reloads the policy and checks loaded actors again.
 
 Keep the existing `NeutralHumansDemo` deployment directory and module names when updating the public project title. Changing these internal names could leave users with duplicate installations.
 
 ## Build
+
+GitHub Actions runs `build_release.py` only on pushes to `main`, including merges. Download the installable ZIP from **Actions → Build mod ZIP → Artifacts**. The workflow does not publish a GitHub Release. Check the version in `build_release.py` before merging.
 
 Use Python 3 with no additional packages:
 
@@ -14,7 +16,7 @@ Use Python 3 with no additional packages:
 python build_release.py
 ```
 
-The builder uses an explicit file list, updates the generated target-list appendix in the technical report, and creates `dist/Neutral-Ming-Soldiers-0.4.0.zip`. It checks the whitelist, absence of old keybindings/native team-write calls, and archive contents. `dist/` is not committed.
+The builder uses an explicit file list, updates the generated target-list appendix in the technical report, and creates `dist/Neutral-Ming-Soldiers-1.0.0.zip`. It checks the whitelist, absence of old keybindings/native team-write calls, and archive contents. `dist/` is not committed.
 
 ## Configuration-entry check
 
@@ -22,9 +24,10 @@ With an available Lua 5.3+ interpreter:
 
 ```sh
 lua tests/verify_release.lua NeutralHumansDemo/Scripts
+lua tests/verify_runtime.lua NeutralHumansDemo/Scripts
 ```
 
-This parses the six Lua files and checks that the default-enabled entry installs runtime while the disabled entry skips it. It replaces runtime with a stub for that boundary check; it does not emulate UE4SS or prove AI behavior. The original check was also run with Fengari's Lua 5.3 implementation. No interpreter is bundled.
+The entry test checks 14 scripts and 245 paths. The runtime test simulates startup, chapter filtering, exclusions, damage and reload with stubbed UE4SS objects. Neither verifies gameplay.
 
 ## Game testing
 
