@@ -1,8 +1,14 @@
 # v1.0.0 · 明末：渊虚之羽｜明军中立
 
+[English](README.md) · [安装说明](docs/INSTALL_zh-CN.md) · [技术报告](docs/TECHNICAL_REPORT_zh-CN.md) · [Development](docs/DEVELOPMENT.md) · [MIT](LICENSE)
+
 让普通明军在白无常未主动攻击时保持中立，保留受击和反击能力。
 
-**测试范围**　PC Game Pass（WinGDK），第一章唐王行宫·行宫后山屋顶。玩家反馈本版分章策略运行正常。Steam 版、其他章节和全部任务流程尚未逐一验证。
+**测试范围**　玩家在 PC Game Pass（WinGDK）版实测确认，唐王行宫·行宫后山屋顶和普元寺门后的明军均通过中立测试。Steam 版、其他章节和全部任务流程尚未逐一验证。
+
+[▶ 查看实机演示（MP4，17 秒）](docs/media/ming-demo.mp4)
+
+[![白无常与明军在行宫后山屋顶同框](docs/media/ming-demo.jpg)](docs/media/ming-demo.mp4)
 
 ## 安装
 
@@ -15,5 +21,3 @@
 安装后默认启用。载入存档即可，无需按键。控制台命令 `ming_neutral_reload` 可单独热重载 `ming_policy.lua`。修改配置、名单或其他脚本后请重启游戏。
 
 要停用，请将 `Scripts/config.lua` 中的 `enabled` 改为 `false` 并重启游戏。
-
-[English](README.md) · [安装说明](docs/INSTALL_zh-CN.md) · [技术报告](docs/TECHNICAL_REPORT_zh-CN.md) · [Development](docs/DEVELOPMENT.md) · [MIT](LICENSE)

@@ -2,7 +2,7 @@
 
 Enabled automatically when you load a save. The optional console command `ming_neutral_reload` reloads `ming_policy.lua` only. Restart after changing configuration, lists or other scripts.
 
-**Test scope**　PC Game Pass (WinGDK), Chapter 1, rooftop behind Tang Palace. The tester reported normal behavior with the chapter-based rules. Steam, other chapters and quest progression have not been fully tested.
+**Test scope**　On PC Game Pass (WinGDK), the tester confirmed that Ming soldiers remained neutral both on the rooftop behind Tang Palace and just inside the gate of Puyuan Temple (普元寺). Steam, other chapters and quest progression have not been fully tested.
 
 > [!WARNING]
 > **UE4SS for WFF is required. DO NOT use stock upstream UE4SS packages for this mod.**

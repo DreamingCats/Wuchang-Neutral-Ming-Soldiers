@@ -2,7 +2,21 @@
 
 ## v1.0.0 · 2026-12-13
 
-默认自动启用，保留 `ming_neutral_reload`。按地图路径加载分章名单（245 条），跳过已识别的精英、特殊怪和 Boss。尝试关闭目标更新和查询，受击后恢复原值。用户反馈分章版在 PC Game Pass（WinGDK）实机测试中运行正常。尚未覆盖全部章节和任务。
+### 简体中文
+
+在 PC Game Pass（WinGDK）版的实机测试中，明军的中立行为和游戏流畅度均表现正常。行宫后山屋顶和普元寺门后的明军均通过中立测试。其他章节和任务尚未逐一验证。
+
+- 按当前章节加载明军名单，跳过已识别的精英、特殊怪和 Boss。
+- 安装后默认自动启用，载入存档即可生效。
+- 保留策略热重载。修改并保存 `ming_policy.lua` 后，在游戏中按 `F10` 打开 UE4SS 控制台，输入 `ming_neutral_reload` 并按回车即可应用更改，无需重启游戏。
+
+### English
+
+In testing on PC Game Pass (WinGDK), Ming soldiers behaved as expected and the game ran smoothly. Ming soldiers passed the neutrality test on the rooftop behind Tang Palace and just inside the gate of Puyuan Temple (普元寺). Testing has yet to cover every chapter and quest.
+
+- The mod loads the Ming soldier list for the current chapter and skips known elites, special enemies, and bosses.
+- The mod is enabled by default and takes effect when you load a save.
+- Policy hot reload is still available. After saving your changes to `ming_policy.lua`, press `F10` in-game to open the UE4SS console, type `ming_neutral_reload`, and press Enter to apply the changes without restarting the game.
 
 ## 0.4.0 · 2026-12-12
 
