@@ -1,5 +1,13 @@
 # 明军中立模组交接
 
+## develop · v1.1.0 与游戏 1.5 对照 · 2026-12-19T11:05:10+08:00
+
+已核对源码并补充[技术报告](docs/TECHNICAL_REPORT_zh-CN.md#patch-15)。原版第四章友军用于对照，模组读取阵营关系，仅对名单内原本敌对的实例过滤玩家目标。本轮仅改文档。v1.1.0 仍只有离线模拟结果，下一步在江望渡口区分无伤接近、第三方伤害和玩家伤害，再用第四章友军检查是否保持原状。
+
+## 明军中立 · Nexus Mods 文案 · 2026-12-13T18:25:11+08:00
+
+本地 develop 双语 README 并列展示 GitHub Releases 和 Nexus Mods 496 两个下载入口。仓库 docs/NEXUS_SUMMARY.txt 和 docs/NEXUS_DESCRIPTION.txt 为双语发布草稿，前置为 Framecore 的 UE4SS for WFF（384），测试范围沿用两个已确认点位。用户自行更新 Nexus Mods。此前原生视频提交 2dde25c 本地与 origin/develop 跟踪引用一致，网页播放未验证。
+
 ## 明军中立 · GitHub 原生视频 · 2026-12-13T18:15:50+08:00
 
 develop 本地中英文 README 已按用户提供的对应关系改用 GitHub 附件链接，先唐王行宫，后普元寺。保留 docs/media 文件。推送后需验证线上播放效果。

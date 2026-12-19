@@ -5,7 +5,11 @@ local controllerPath = "/Game/DynamicCombatSystem/Blueprints/AI/BP_BaseAIControl
 local damageHook = controllerPath .. ":AfterTakeDamage"
 local configHook = controllerPath .. ":LoadGlobalConfig"
 local initHook = "/Game/DynamicCombatSystem/Blueprints/AI/BP_BaseAI.BP_BaseAI_C:InitGlobalTeamInfo"
-local playerClass = "BP_CombatCharacter_Player_Final_C"
+local ui = require("UEHelpers")
+local targetHook = controllerPath .. ":SetCurrentTarget"
+local managerPath = "/Game/DynamicCombatSystem/Blueprints/Components/AITargetManager.AITargetManager_C"
+local managers = {}
+local subtitle = require("ming_subtitle")
 local policy = require("ming_policy")
 local hooks, records = {}, {}
 local installed, playerCamp, busy
@@ -37,25 +41,141 @@ local function onGameThread()
     return not IsInGameThread or IsInGameThread()
 end
 
-local function onDamage(controller)
-    if not valid(controller) then return end
-    local record = records[controller:GetAddress()]
-    if not record or record.retaliating then return end
-    local actor = controller.PossesedAI
-    if not valid(actor) or record.id ~= actorKey(actor) then return end
-    record.retaliating = true
-    policy.retaliate(controller, record)
-    log("retaliation " .. actor:GetFullName())
+local function same(a, b)
+    return valid(a) and valid(b) and a:GetAddress() == b:GetAddress()
 end
 
-local function dispatch(callback, context)
-    callback(context:get())
+-- Avoid FindAllOf(PlayerController) on every target change.
+local playerID
+local function asPlayer(candidate)
+    if not valid(candidate) then return end
+    if playerID and candidate:GetAddress() == playerID and candidate:IsPlayerControlled() then
+        return candidate
+    end
+    if candidate.IsPlayerControlled and candidate:IsPlayerControlled() and same(candidate, ui.GetPlayer()) then
+        playerID = candidate:GetAddress()
+        return candidate
+    end
+end
+
+local function neutral(controller)
+    if not valid(controller) then return end
+    local record = records[controller:GetAddress()]
+    if not record or record.retaliating or record.filtering then return end
+    local actor = controller.PossesedAI
+    if valid(actor) and record.id == actorKey(actor) then return record end
+end
+
+local function announce(record, hostile)
+    if not hostile and record.announced then return end
+    record.announced = true
+    local ok, err = pcall(subtitle.show, hostile)
+    if not ok then log("subtitle unavailable " .. tostring(err)) end
+end
+
+-- Blueprint callbacks run after the function. Remove only the local pawn.
+-- ClearAllTargets would also erase the soldier's ongoing fight with NPCs.
+local function filter(controller, record, player)
+    if not valid(player) or record.filtering or record.retaliating then return end
+    record.filtering = true
+    local ok, err = pcall(function()
+        local manager = controller.AITargetManager
+        if valid(manager) then
+            manager:RemoveHateTarget(player)
+            manager:RemovePermanetTarget(player)
+            if same(manager.WarnnedPlayer, player) then manager.WarnnedPlayer = CreateInvalidObject() end
+        end
+        if same(controller.WarnTarget, player) then controller.WarnTarget = CreateInvalidObject() end
+        if same(controller.Target, player) then
+            -- Match the empty-target call in the game's ClearAllTargets.
+            controller:SetCurrentTarget(CreateInvalidObject(), "e")
+            if same(controller.Target, player) then error("player target retained") end
+            if not valid(controller.Target) then controller:SetIsInCombat(false) end
+        end
+        if same(controller.LastTarget, player) then controller.LastTarget = CreateInvalidObject() end
+    end)
+    record.filtering = false
+    if not ok then
+        if not record.failed then log("filter error " .. record.path .. " " .. tostring(err)) end
+        record.failed = true
+        return
+    end
+    if not record.announced then log("filtered player " .. record.path) end
+    announce(record, false)
+end
+
+local function onTarget(controller)
+    local record = neutral(controller)
+    if not record or not valid(controller.Target) then return end
+    local player = asPlayer(controller.Target)
+    if player then filter(controller, record, player) end
+end
+
+local function onHate(manager, target)
+    if not valid(manager) or not target then return end
+    local record = managers[manager:GetAddress()]
+    if not record or record.retaliating or record.filtering then return end
+    local candidate = target:get()
+    if not valid(candidate) then return end
+    local player = asPlayer(candidate)
+    if not player then return end
+    local actor = StaticFindObject(record.path)
+    if not valid(actor) then return end
+    local controller = actor.BaseAIController
+    if neutral(controller) == record and same(controller.AITargetManager, manager) then
+        filter(controller, record, player)
+    end
+end
+
+-- Cooked F_HitData member, not the controller's current combat target.
+local causerKey = "DamageCauser_15_DAE0C2F84D70A3AA978C488D0BC41B87"
+local function damageSource(param)
+    local hit = param and param:get()
+    if not hit then return end
+    return hit[causerKey] or hit.DamageCauser
+end
+
+local function onDamage(controller, param)
+    local record = neutral(controller)
+    if not record then return end
+    local player = ui.GetPlayer()
+    local ok, source = pcall(damageSource, param)
+    if not ok then source = nil end
+    if not valid(player) then
+        log("neutral hit " .. record.path .. " player unavailable")
+        return
+    end
+    local direct = same(source, player)
+    local attributed = direct
+    if not direct and valid(source) then
+        -- Projectiles may be the causer. Never infer ownership from faction.
+        local found, instigator = pcall(function() return source.Instigator or source:GetInstigator() end)
+        attributed = found and same(instigator, player)
+    end
+    local name = valid(source) and source:GetFullName() or "unknown"
+    if policy.retaliate(controller, record, attributed) then
+        log("retaliation " .. record.path .. " source=" .. name)
+        -- A nested target hook may have filtered the attacker before this post-hook.
+        if not valid(controller.Target) then controller:SetCurrentTarget(player, "MingRetaliate") end
+        announce(record, true)
+    else
+        log("neutral hit " .. record.path .. " source=" .. name)
+        if same(controller.Target, player) or same(controller.WarnTarget, player) then
+            filter(controller, record, player)
+        else
+            announce(record, false)
+        end
+    end
+end
+
+local function dispatch(callback, context, ...)
+    callback(context:get(), ...)
 end
 
 local function guarded(callback)
-    return function(context)
+    return function(context, ...)
         if not onGameThread() then return end
-        local ok, err = pcall(dispatch, callback, context)
+        local ok, err = pcall(dispatch, callback, context, ...)
         if not ok then log("ERROR " .. tostring(err)) end
     end
 end
@@ -64,12 +184,13 @@ local function register(path, callback)
     if hooks[path] or not valid(StaticFindObject(path)) then return end
     -- A Blueprint UFunction can be visible before UE4SS can hook it.
     local ok = pcall(RegisterHook, path, guarded(callback))
-    if ok then hooks[path] = true end
+    if ok then hooks[path] = true else log("hook pending " .. path) end
 end
 
 local function readCamp()
-    local pawn = FindFirstOf(playerClass)
+    local pawn = ui.GetPlayer()
     if not valid(pawn) then return end
+    playerID = pawn:GetAddress()
     local behavior = pawn.BehaviorComponent
     if not valid(behavior) then return end
     local camp = behavior.Camp:ToString()
@@ -97,9 +218,18 @@ local function visit(actor)
     local _, record = policy.apply(actor, controller, playerCamp, previous)
     if record then
         record.id = id
-        if not previous then log("managed gated=" .. tostring(record.gated) .. " " .. full) end
+        record.path = path
+        local manager = controller.AITargetManager
+        if valid(manager) then managers[manager:GetAddress()] = record end
+        if not previous then log("managed selective " .. full) end
     end
     records[address] = record
+    if record then
+        local pawn = asPlayer(controller.Target) or asPlayer(controller.WarnTarget)
+        if pawn then
+            filter(controller, record, pawn)
+        end
+    end
     return record ~= nil
 end
 
@@ -114,11 +244,17 @@ end
 
 local function ensureHooks()
     register(damageHook, onDamage)
+    register(targetHook, onTarget)
+    for _, method in ipairs({"AddHateTarget","AddPermanetTarget","SetWarnedTarget"}) do
+        local path = managerPath .. ":" .. method
+        register(path, onHate)
+        if not hooks[path] then log("optional hook unavailable " .. path) end
+    end
     register(initHook, processActor)
     register(configHook, function(controller)
         if valid(controller) then processActor(controller.PossesedAI) end
     end)
-    return hooks[damageHook] and hooks[initHook] and hooks[configHook]
+    return hooks[targetHook] and hooks[damageHook] and hooks[initHook] and hooks[configHook]
 end
 
 local function catchUp(reason)
@@ -174,7 +310,7 @@ function M.install()
     if installed then return end
     installed = true
     waitForPlayer()
-    log("v1.0.0 automatic startup enabled")
+    log("v1.1.0 automatic startup enabled")
     local ok, err = pcall(installReload)
     if not ok then log("optional console unavailable: " .. tostring(err)) end
 end

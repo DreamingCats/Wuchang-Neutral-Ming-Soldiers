@@ -1,10 +1,14 @@
-# v1.0.0 · 明末：渊虚之羽｜明军中立
+# v1.1.0 · 明末：渊虚之羽｜明军中立
+
+**下载**　[GitHub Releases](https://github.com/DreamingCats/Wuchang-Neutral-Ming-Soldiers/releases) · [Nexus Mods](https://www.nexusmods.com/wuchangfallenfeathers/mods/496)
 
 [English](README.md) · [安装说明](docs/INSTALL_zh-CN.md) · [技术报告](docs/TECHNICAL_REPORT_zh-CN.md) · [Development](docs/DEVELOPMENT.md) · [MIT](LICENSE)
 
-让普通明军在白无常未主动攻击时保持中立，保留受击和反击能力。
+名单内原本敌对的普通明军会保持中立，直到确认白无常伤到了该名士兵。玩家仍可攻击和击杀这些明军，其他敌人造成的伤害不会让他们转而报复无常。
 
-**测试范围**　玩家在 PC Game Pass（WinGDK）版实测确认，唐王行宫·行宫后山屋顶和普元寺门后的明军均通过中立测试。Steam 版、其他章节和全部任务流程尚未逐一验证。
+**与游戏 1.5 的关系**　第四章部分未羽化明军在原版中已是友军，玩家无法攻击他们。v1.1.0 沿用游戏的阵营判断，跳过已有的友军和中立角色。对原本敌对的明军，模组只过滤指向无常的攻击目标，保留他们对其他敌人的反应。详见[原版对照与实现依据](docs/TECHNICAL_REPORT_zh-CN.md#patch-15)。
+
+**测试范围**　v1.1.0 已通过离线模拟，实机表现待验证。v1.0.0 玩家在 PC Game Pass（WinGDK）版实测确认，唐王行宫·行宫后山屋顶和普元寺门后的明军均通过中立测试。Steam 版、其他章节和全部任务流程尚未逐一验证。
 
 ## 实机演示
 

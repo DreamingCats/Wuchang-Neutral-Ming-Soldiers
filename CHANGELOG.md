@@ -1,5 +1,15 @@
 # 更新记录 / Changelog
 
+## v1.1.0 · 2026-12-18
+
+保留原版视听与目标查询，通过 SetCurrentTarget 和 AITargetManager 的蓝图回调过滤玩家目标。AfterTakeDamage 从 F_HitData 读取伤害来源，只为确认受到玩家伤害的实例放行反击。来源未知时维持中立。底部旁白合并重复提示，约 3.2 秒后消失。需要完整重启游戏。仅通过离线模拟，实机表现待核实。
+
+Player-specific target filtering and damage attribution with Chinese subtitles. Restart the game after upgrading. Offline tests only.
+
+**适用范围 / Scope**　沿用原版阵营判断，跳过第四章已有的友军。符合名单的敌对明军仍可受伤和反击，未套用原版友军的受击限制。
+
+The game’s faction check excludes existing allies, including those in Chapter 4. Eligible hostile soldiers remain vulnerable and can retaliate against Wuchang.
+
 ## v1.0.0 · 2026-12-13
 
 ### 简体中文

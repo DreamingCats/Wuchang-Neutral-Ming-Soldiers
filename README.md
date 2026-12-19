@@ -1,10 +1,14 @@
-# v1.0.0 · Neutral Ming Soldiers for WUCHANG: Fallen Feathers
+# v1.1.0 · Neutral Ming Soldiers for WUCHANG: Fallen Feathers
+
+**Download**　[GitHub Releases](https://github.com/DreamingCats/Wuchang-Neutral-Ming-Soldiers/releases) · [Nexus Mods](https://www.nexusmods.com/wuchangfallenfeathers/mods/496)
 
 [简体中文](README.zh-CN.md) · [Installation guide](docs/INSTALL_EN.md) · [技术报告](docs/TECHNICAL_REPORT_zh-CN.md) · [Development](docs/DEVELOPMENT.md) · [MIT](LICENSE)
 
-Aims to keep ordinary Ming soldiers neutral until attacked while preserving damage and retaliation.
+Selected hostile Ming soldiers stay neutral until the mod can trace damage to Wuchang. You can still injure or kill them. A hit from another enemy does not give a soldier a reason to retaliate against you.
 
-**Test scope**　On PC Game Pass (WinGDK), the tester confirmed that Ming soldiers remained neutral both on the rooftop behind Tang Palace and just inside the gate of Puyuan Temple (普元寺). Steam, other chapters and quest progression have not been fully tested.
+**How this relates to game patch 1.5**　Some unfeathered Ming soldiers in Chapter 4 are already friendly and cannot be attacked. Mod v1.1.0 uses the game’s faction check to skip friendly and neutral characters. For eligible hostile soldiers, it filters Wuchang out of target selection while leaving other targets available. See the [technical comparison in Chinese](docs/TECHNICAL_REPORT_zh-CN.md#patch-15).
+
+**Test scope**　v1.1.0 has passed offline simulations. In-game verification is pending. For v1.0.0 on PC Game Pass (WinGDK), the tester confirmed that Ming soldiers remained neutral both on the rooftop behind Tang Palace and just inside the gate of Puyuan Temple (普元寺). Steam, other chapters and quest progression have not been fully tested.
 
 ## Gameplay demos
 
