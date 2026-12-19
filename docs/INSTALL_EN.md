@@ -1,16 +1,18 @@
-# v1.0.0 · Neutral Ming Soldiers for WUCHANG: Fallen Feathers
+# v1.1.0 · Neutral Ming Soldiers for WUCHANG: Fallen Feathers
 
 Enabled automatically when you load a save. The optional console command `ming_neutral_reload` reloads `ming_policy.lua` only. Restart after changing configuration, lists or other scripts.
 
-**Test scope**　On PC Game Pass (WinGDK), the tester confirmed that Ming soldiers remained neutral both on the rooftop behind Tang Palace and just inside the gate of Puyuan Temple (普元寺). Steam, other chapters and quest progression have not been fully tested.
+**Test scope** A player confirmed that the neutrality logic and on-screen messages worked in-game in v1.1.0. Specific locations were not reported.
 
 > [!WARNING]
 > **UE4SS for WFF is required. DO NOT use stock upstream UE4SS packages for this mod.**
 > Download **[UE4SS for WFF by Framecore](https://www.nexusmods.com/wuchangfallenfeathers/mods/384?tab=description)** and follow its game-specific setup. Generic upstream packages are not supported replacements; reported problems include loading Fatal Errors and gamepad/game-cursor initialization failures.
 
-Attempts to suppress sight and hearing on listed hostile soldiers. Receiving a damage callback restores the original senses and lets the game's combat logic respond.
+Keeps normal perception and filters the player from target selection. Lower-screen Chinese captions signal neutrality and retaliation.
 
-**Earlier build only:** one armored Ming shield-and-spear soldier at 唐王行宫 did not initiate an attack and retaliated when attacked. This is an experimental release, not verified coverage of every soldier, civilian or chapter.
+**Checking the mod**　Choose a listed soldier who attacks on sight with the mod disabled. With the mod enabled, approach a fresh, uninjured instance. Observe what happens when another enemy hits him, then deal damage as Wuchang. Only the last step should allow that soldier to retaliate against you.
+
+The mod skips existing allies such as the friendly Chapter 4 soldiers seen in game patch 1.5. Their peaceful behavior cannot confirm that filtering works. Soldiers who were already immune to player attacks keep that protection.
 
 ## Requirements and installation
 
@@ -65,6 +67,7 @@ Use your actual installation drive and path. Merge the release archive's `ue4ss`
             ├─ config.lua
             ├─ ming_instances_chapter*.lua
             ├─ ming_policy.lua
+            ├─ ming_subtitle.lua
             ├─ runtime.lua
             └─ ming_chapter*.lua
 ```
@@ -91,9 +94,9 @@ return {
 
 Use lowercase `true` to enable or `false` to disable, without quotes. Keep the `.lua` extension and save as UTF-8. **Fully exit and restart the game after editing.** Configuration is read once at startup.
 
-There are **no hotkeys** in 1.0.0. F8, F5 and the earlier Ctrl+Alt bindings no longer control this mod. When disabled, the entry point logs its state and installs no runtime hooks or polling.
+There are **no hotkeys** in 1.1.0. F8, F5 and the earlier Ctrl+Alt bindings no longer control this mod. When disabled, the entry point logs its state and installs no runtime hooks or polling.
 
-Search the UE4SS log for `automatic startup enabled` or `v1.0.0 disabled by Scripts/config.lua`. `managed` records application to an instance; `retaliation` records restoration after a damage callback. These entries do not prove every resulting behavior.
+Check the UE4SS log for managed selective, filtered player, neutral hit and retaliation. The source field identifies the damage causer when known.
 
 ## Updating and removing
 
@@ -104,9 +107,8 @@ To uninstall, exit the game and move only `ue4ss/Mods/NeutralHumansDemo` to the 
 ## Known limits
 
 - The whitelist contains 245 candidate instance paths, not a visually audited list of all normal humans. Civilian and all-chapter coverage remain incomplete.
-- An ordinary soldier was reported to attack during earlier testing affected by a camera hotkey conflict. That case has not been retested with all variables controlled.
-- Sight/hearing suppression also affects acquisition of other NPCs. This is not a player-only team-attitude filter.
-- Any damage source reaching the callback can restore senses. The instance does not automatically return to passive after combat ends.
+- Blueprint post-hooks may allow brief attack animations.
+- Unknown sources preserve neutrality. A confirmed player hit enables retaliation for that instance.
 - Script-forced targets, alarms, special AI, zero-damage hits and abnormal variants sharing a listed blueprint need more testing.
 - No original PAK, shared faction table or damage values are edited, and the mod has no save-writing code. The local minimap and photo mod were loaded alongside it; broad compatibility and long-session stability are not established.
 

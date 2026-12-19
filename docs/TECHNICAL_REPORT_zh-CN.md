@@ -1,5 +1,25 @@
 # Neutral Ming Soldiers：《明末：渊虚之羽》中立 MOD 技术报告
 
+## v1.1.0 · 2026-12-18
+
+保留原版视听与目标查询，通过 SetCurrentTarget 和 AITargetManager 的蓝图回调过滤玩家目标。AfterTakeDamage 从 F_HitData 读取伤害来源，只为确认受到玩家伤害的实例放行反击。来源未知时维持中立。底部旁白合并重复提示，约 3.2 秒后消失。需要完整重启游戏。离线模拟通过。玩家已确认 v1.1.0 的中立逻辑和字幕提示通过实机测试。
+
+Player-specific target filtering and damage attribution with Chinese subtitles. Restart the game after upgrading. A player confirmed that the neutrality logic and on-screen messages worked in-game in v1.1.0.
+
+<a id="patch-15"></a>
+
+### 游戏 1.5 的第四章友军与模组 v1.1.0
+
+[游戏 1.5 更新公告存档](https://steamdb.info/patchnotes/19518578/)概述了角色和 AI 调整，未公开明军的具体阵营配置。[同期报道](https://game.zol.com.cn/1030/10303279.html)记录了第四章未羽化明军不主动攻击无常、玩家也无法攻击他们的表现。开发时将这类友军作为行为对照，保留玩家主动攻击的选择。
+
+| 环节 | v1.1.0 的处理 |
+| --- | --- |
+| 筛选实例 | 按关卡实例和蓝图名单筛选。[ming_policy.lua](../NeutralHumansDemo/Scripts/ming_policy.lua) 调用原版 `CheckRelation`，仅接管对玩家关系为 `-1` 的实例。第四章名单中的角色也要通过这一步。 |
+| 选择目标 | [runtime.lua](../NeutralHumansDemo/Scripts/runtime.lua) 在蓝图回调中过滤玩家目标，保留原版感知与其他目标查询。脚本不改写 `DT_Camp`，也不将士兵转入友军阵营。 |
+| 受击与反击 | 仅当伤害来源是玩家，或其发起者可追溯到玩家时，才允许该实例对玩家反击。第三方或未知来源不会解除中立。原版友军的受击规则保持原样。 |
+
+**证据边界**　第 5 节的历史实读显示，同一持刀明军蓝图可有敌对配置 `30313` 和友好配置 `59002`。尚未对比游戏 1.4.1 与 1.5 的对应资源，无法据此认定 `59002` 或阵营 `30700` 源自该补丁，也未确认友好关系与受击保护是否由同一设置控制。下文的感知开关与原生队伍写入试验属于历史方案。
+
 ## v1.0.0 · 2026-12-13
 
 默认自动启用，保留 `ming_neutral_reload`。按地图路径加载分章名单（245 条），跳过已识别的精英、特殊怪和 Boss。尝试关闭目标更新和查询，受击后恢复原值。用户在 PC Game Pass（WinGDK）实机确认，行宫后山屋顶及普元寺门后的明军均通过中立测试。尚未覆盖全部章节和任务。
