@@ -8,7 +8,7 @@ Selected hostile Ming soldiers stay neutral until the mod can trace damage to Wu
 
 **How this relates to game patch 1.5**　Some unfeathered Ming soldiers in Chapter 4 are already friendly and cannot be attacked. Mod v1.1.0 uses the game’s faction check to skip friendly and neutral characters. For eligible hostile soldiers, it filters Wuchang out of target selection while leaving other targets available. See the [technical comparison in Chinese](docs/TECHNICAL_REPORT_zh-CN.md#patch-15).
 
-**Test scope**　v1.1.0 has passed offline simulations. In-game verification is pending. For v1.0.0 on PC Game Pass (WinGDK), the tester confirmed that Ming soldiers remained neutral both on the rooftop behind Tang Palace and just inside the gate of Puyuan Temple (普元寺). Steam, other chapters and quest progression have not been fully tested.
+**Test scope**　A player confirmed that the neutrality logic and on-screen messages worked in-game in v1.1.0. For v1.0.0 on PC Game Pass (WinGDK), the tester confirmed that Ming soldiers remained neutral both on the rooftop behind Tang Palace and just inside the gate of Puyuan Temple (普元寺). Steam, other chapters and quest progression have not been fully tested.
 
 ## Gameplay demos
 

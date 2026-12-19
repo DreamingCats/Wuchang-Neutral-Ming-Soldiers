@@ -2,7 +2,7 @@
 
 Enabled automatically when you load a save. The optional console command `ming_neutral_reload` reloads `ming_policy.lua` only. Restart after changing configuration, lists or other scripts.
 
-**Test scope** Offline simulations only for this build.
+**Test scope** A player confirmed that the neutrality logic and on-screen messages worked in-game in v1.1.0. Specific locations were not reported.
 
 > [!WARNING]
 > **UE4SS for WFF is required. DO NOT use stock upstream UE4SS packages for this mod.**
